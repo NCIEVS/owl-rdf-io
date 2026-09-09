@@ -1,4 +1,4 @@
-package gov.nih.nci.evs.owlrdf;
+package gov.nih.nci.owlrdf;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;

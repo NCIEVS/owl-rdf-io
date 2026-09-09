@@ -1,4 +1,4 @@
-package gov.nih.nci.evs.owlrdf;
+package gov.nih.nci.owlrdf;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

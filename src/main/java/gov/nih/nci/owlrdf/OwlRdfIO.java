@@ -6,8 +6,10 @@ import java.io.OutputStream;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import org.semanticweb.owlapi.formats.RDFXMLDocumentFormat;
+import org.semanticweb.owlapi.io.StreamDocumentSource;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyCreationException;
+import org.semanticweb.owlapi.model.OWLOntologyLoaderConfiguration;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
 import org.semanticweb.owlapi.model.OWLOntologyStorageException;
 import org.semanticweb.owlapi.rdf.rdfxml.parser.RDFXMLParserFactory;
@@ -29,7 +31,15 @@ public final class OwlRdfIO {
 
     /** Parse an RDF/XML OWL document into an in-memory ontology. */
     public static OWLOntology load(InputStream in) throws OWLOntologyCreationException {
-        return newManager().loadOntologyFromOntologyDocument(in);
+        OWLOntologyManager manager = newManager();
+        // Our molecules deliberately declare NCI predicates as annotation properties. owlapi's default
+        // "repair illegal punnings" pass then rebuilds every axiom referencing such a property
+        // (O(entities x referencing axioms)) and logs a domain-transform warning for each -- thousands
+        // per schema/class-molecule load, dominating the parse. We render exactly the axioms we want,
+        // so load them as-is.
+        OWLOntologyLoaderConfiguration config =
+            manager.getOntologyLoaderConfiguration().setRepairIllegalPunnings(false);
+        return manager.loadOntologyFromOntologyDocument(new StreamDocumentSource(in), config);
     }
 
     /**
